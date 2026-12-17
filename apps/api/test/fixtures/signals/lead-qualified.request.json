@@ -1,0 +1,32 @@
+{
+	"event": "lead.qualified",
+	"id": "sig_01JFIXTURE0000000000000001",
+	"tenant_id": "ten_01JFIXTURE0000000000000001",
+	"outcome": "hot",
+	"score": 0.86,
+	"profile": {
+		"id": "prof_01JFIXTURE000000000000001",
+		"version": 3,
+		"name": "CRM implementation buyers"
+	},
+	"source": "linkedin",
+	"url": "https://www.linkedin.com/posts/example-activity-7300000000000000000",
+	"author": "Priya Raman",
+	"published_at": "2027-01-12T08:30:00Z",
+	"snippet": "We are replacing our CRM this quarter. Who has done this well?",
+	"summary": "Head of sales is replacing the CRM this quarter and asks for recommendations.",
+	"intent": "active",
+	"criteria": {
+		"buying_intent": 0.9,
+		"icp_fit": 0.8,
+		"urgency": 0.7,
+		"is_vendor": false
+	},
+	"extracted": {
+		"company": "Northwind Traders",
+		"email": "priya.raman@northwind.example",
+		"current_tool": "HubSpot",
+		"region": "IN",
+		"opening_line": "Saw your post about replacing your CRM this quarter."
+	}
+}

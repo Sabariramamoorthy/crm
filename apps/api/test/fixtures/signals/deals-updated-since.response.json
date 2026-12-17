@@ -1,0 +1,44 @@
+{
+	"deals": [
+		{
+			"id": "cmj0deal0000000000000000001",
+			"stage": "CLOSED_WON",
+			"status": "won",
+			"amount": 12000,
+			"currency": "INR",
+			"closed_at": "2027-02-03T10:00:00.000Z",
+			"updated_at": "2027-02-03T10:00:00.000Z",
+			"deleted": false,
+			"source_signal_id": "sig_01JFIXTURE0000000000000001",
+			"signal_ids": [
+				"sig_01JFIXTURE0000000000000001",
+				"sig_01JFIXTURE0000000000000002"
+			]
+		},
+		{
+			"id": "cmj0deal0000000000000000002",
+			"stage": "DEMO_BOOKED",
+			"status": "open",
+			"amount": null,
+			"currency": "USD",
+			"closed_at": null,
+			"updated_at": "2027-02-04T09:15:00.000Z",
+			"deleted": true,
+			"source_signal_id": null,
+			"signal_ids": ["sig_01JFIXTURE0000000000000003"]
+		},
+		{
+			"id": "cmj0deal0000000000000000003",
+			"stage": null,
+			"status": null,
+			"amount": null,
+			"currency": null,
+			"closed_at": null,
+			"updated_at": "2027-02-05T00:00:00.000Z",
+			"deleted": true,
+			"source_signal_id": "sig_01JFIXTURE0000000000000004",
+			"signal_ids": ["sig_01JFIXTURE0000000000000004"]
+		}
+	],
+	"next_cursor": null
+}
