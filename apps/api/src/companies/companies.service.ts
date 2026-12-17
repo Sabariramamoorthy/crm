@@ -26,6 +26,7 @@ import { blankToNull, toCents } from "../crm/values";
 import { ConversionService } from "../currency/conversion.service";
 import { InjectDatabase } from "../database/database.constants";
 import { FieldsService } from "../fields/fields.service";
+import { recordDeletedDealSignals } from "../signals/signal-attribution";
 import {
 	activityFacetCounts,
 	activityFilter,
@@ -471,6 +472,7 @@ export class CompaniesService {
 						],
 					},
 				});
+				await recordDeletedDealSignals(tx, { companyId: id });
 
 				const company = await tx.company.delete({
 					where: { id },

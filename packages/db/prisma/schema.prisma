@@ -324,6 +324,16 @@ enum RecordSource {
   EMAIL
   CALENDAR
   TRACKING
+  SIGNAL
+}
+
+enum SourceChannel {
+  CLOSER_SIGNALS
+}
+
+enum SignalLinkKind {
+  SOURCED
+  INFLUENCED
 }
 
 enum AgentConversationKind {
@@ -446,6 +456,9 @@ model Company {
 
   source RecordSource @default(MANUAL)
 
+  sourceSignalId String?
+  sourceChannel  SourceChannel?
+
   lastActivityAt DateTime?
   archivedAt     DateTime?
 
@@ -464,6 +477,7 @@ model Company {
   @@index([name])
   @@index([lastActivityAt])
   @@index([archivedAt])
+  @@index([sourceSignalId])
   @@map("company")
 }
 
@@ -509,9 +523,13 @@ model Contact {
 
   source RecordSource @default(MANUAL)
 
+  sourceSignalId String?
+  sourceChannel  SourceChannel?
+
   lastActivityAt DateTime?
   archivedAt     DateTime?
 
+  signals         ContactSignal[]
   deals           DealContact[]
   activities      Activity[]
   emailThreads    EmailThread[]
@@ -528,6 +546,7 @@ model Contact {
   @@index([ownerId])
   @@index([lastActivityAt])
   @@index([archivedAt])
+  @@index([sourceSignalId])
   @@map("contact")
 }
 
@@ -1070,9 +1089,13 @@ model Deal {
   fxRate       Decimal?  @db.Decimal(20, 10)
   fxRateAt     DateTime?
 
+  sourceSignalId String?
+  sourceChannel  SourceChannel?
+
   lastActivityAt DateTime?
   archivedAt     DateTime?
 
+  signals     DealSignal[]
   contacts    DealContact[]
   activities  Activity[]
   fieldValues FieldValue[]
@@ -1087,7 +1110,43 @@ model Deal {
   @@index([baseAmount])
   @@index([currency])
   @@index([archivedAt])
+  @@index([sourceSignalId])
+  @@index([updatedAt])
   @@map("deal")
+}
+
+model DealSignal {
+  dealId    String
+  deal      Deal           @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  signalId  String
+  kind      SignalLinkKind
+  createdAt DateTime       @default(now())
+
+  @@id([dealId, signalId])
+  @@index([signalId])
+  @@map("dealSignal")
+}
+
+model ContactSignal {
+  signalId  String         @id
+  contactId String
+  contact   Contact        @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  companyId String?
+  kind      SignalLinkKind
+  createdAt DateTime       @default(now())
+
+  @@index([contactId])
+  @@map("contactSignal")
+}
+
+model DeletedDealSignal {
+  dealId         String   @id
+  sourceSignalId String?
+  signalIds      String[]
+  deletedAt      DateTime @default(now())
+
+  @@index([deletedAt])
+  @@map("deletedDealSignal")
 }
 
 enum RateSource {

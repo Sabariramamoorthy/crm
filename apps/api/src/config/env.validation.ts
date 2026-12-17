@@ -142,6 +142,32 @@ export class EnvironmentVariables {
 	@IsOptional()
 	@IsString()
 	CRM_TELEMETRY_DISABLED?: string;
+
+	@IsOptional()
+	@IsString()
+	@MinLength(32, {
+		message:
+			"SIGNALS_WEBHOOK_SECRET must be at least 32 characters. Generate one with: openssl rand -hex 32",
+	})
+	SIGNALS_WEBHOOK_SECRET?: string;
+
+	@IsOptional()
+	@IsUrl(
+		{ require_tld: false, require_protocol: true },
+		{
+			message:
+				"SIGNALS_URL must be a full URL with a scheme, like https://signals.example.com.",
+		},
+	)
+	SIGNALS_URL?: string;
+
+	@IsOptional()
+	@IsString()
+	SIGNALS_PRIVATE_KEY?: string;
+
+	@IsOptional()
+	@IsString()
+	SIGNALS_ISSUER?: string;
 }
 
 export type RawEnvironment = Record<string, string | undefined>;

@@ -36,6 +36,12 @@ import { ConversionService } from "../currency/conversion.service";
 import { InjectDatabase } from "../database/database.constants";
 import { FieldsService } from "../fields/fields.service";
 import {
+	carryContactSignalsToDeal,
+	companySignalSource,
+	recordDeletedDealSignals,
+	recordSourcedDeal,
+} from "../signals/signal-attribution";
+import {
 	archivedFilter,
 	countsByKey,
 	FACET_UNASSIGNED,
@@ -265,8 +271,10 @@ export class DealsService {
 
 		try {
 			const deal = await this.agent.withCrmEvents(async (tx, emit) => {
+				const source = await companySignalSource(tx, input.companyId);
 				const created = await tx.deal.create({
 					data: {
+						...source,
 						name: input.name.trim(),
 						companyId: input.companyId,
 						ownerId: input.ownerId,
@@ -280,6 +288,9 @@ export class DealsService {
 					},
 					select: { id: true, name: true, companyId: true },
 				});
+				if (source) {
+					await recordSourcedDeal(tx, created.id, source.sourceSignalId);
+				}
 				await emit({
 					type: "deal.created",
 					record: { kind: "deal", id: created.id },
@@ -432,6 +443,7 @@ export class DealsService {
 
 				const targets = await this.stamp.targetsOf({ dealId: id }, tx);
 				await tx.agentTask.deleteMany({ where: { dealId: id } });
+				await recordDeletedDealSignals(tx, { id });
 
 				const deal = await tx.deal.delete({
 					where: { id },
@@ -616,15 +628,18 @@ export class DealsService {
 
 		const role = roleOrNull(input.role ?? null);
 
-		await this.db.dealContact.upsert({
-			where: {
-				dealId_contactId: {
-					dealId: input.dealId,
-					contactId: input.contactId,
+		await this.db.$transaction(async (tx) => {
+			await tx.dealContact.upsert({
+				where: {
+					dealId_contactId: {
+						dealId: input.dealId,
+						contactId: input.contactId,
+					},
 				},
-			},
-			create: { dealId: input.dealId, contactId: input.contactId, role },
-			update: role === null ? {} : { role },
+				create: { dealId: input.dealId, contactId: input.contactId, role },
+				update: role === null ? {} : { role },
+			});
+			await carryContactSignalsToDeal(tx, input.dealId, input.contactId);
 		});
 
 		this.logger.log({
